@@ -13,13 +13,12 @@
 
 			<DataTemplate x:Key="ReminderInfoTemplate">
 				<StackPanel>
-					<Grid>
-						<Grid.Width>
-							<Binding Path="ActualWidth"
+					<StackPanel.Width>
+						<Binding Path="ActualWidth"
 					   RelativeSource="{RelativeSource Mode=FindAncestor, AncestorType={x:Type ScrollContentPresenter}}" />
-						</Grid.Width>
+					</StackPanel.Width>
+					<Grid>
 						<Grid.RowDefinitions>
-							<RowDefinition></RowDefinition>
 							<RowDefinition></RowDefinition>
 							<RowDefinition></RowDefinition>
 							<RowDefinition></RowDefinition>
@@ -33,35 +32,35 @@
 						<TextBlock TextWrapping="Wrap" Grid.Row="1" Grid.Column="1" Text="{Binding Location}" Style="{DynamicResource LocationStyle}" />
 						<TextBlock TextWrapping="Wrap" Grid.Row="2" Grid.Column="1" Text="{Binding StartTime}" />
 						<TextBlock TextWrapping="Wrap" Grid.Row="3" Grid.Column="1" Text="{Binding Duration}" />
-						<TextBlock TextWrapping="Wrap" Grid.Row="4" Grid.Column="1" Text="{Binding Body}" />
-						<c:Countdown Grid.Row="1" Grid.Column="0" Grid.RowSpan="4" Padding="0, 0, 5, 0" Time="{Binding StartTime}" VerticalAlignment="Top"></c:Countdown>
+						<c:Countdown Grid.Row="1" Grid.Column="0" Grid.RowSpan="3" Padding="0, 0, 5, 0" Time="{Binding StartTime}" VerticalAlignment="Top"></c:Countdown>
 					</Grid>
-					<Grid>
-						<Grid.Width>
-							<Binding Path="ActualWidth"
-					   RelativeSource="{RelativeSource Mode=FindAncestor, AncestorType={x:Type ScrollContentPresenter}}" />
-						</Grid.Width>
-						<Grid.RowDefinitions>
-							<RowDefinition></RowDefinition>
-						</Grid.RowDefinitions>
+					<Grid Margin="0,8,0,8">
 						<Grid.ColumnDefinitions>
-							<ColumnDefinition Width="10*"></ColumnDefinition>
-							<ColumnDefinition Width="15*"></ColumnDefinition>
-							<ColumnDefinition Width="15*"></ColumnDefinition>
-							<ColumnDefinition Width="15*"></ColumnDefinition>
-							<ColumnDefinition Width="15*"></ColumnDefinition>
-							<ColumnDefinition Width="15*"></ColumnDefinition>
-							<ColumnDefinition Width="15*"></ColumnDefinition>
+							<ColumnDefinition Width="Auto"></ColumnDefinition>
+							<ColumnDefinition Width="180"></ColumnDefinition>
+							<ColumnDefinition Width="Auto"></ColumnDefinition>
+							<ColumnDefinition Width="2*"></ColumnDefinition>
+							<ColumnDefinition Width="3*"></ColumnDefinition>
 						</Grid.ColumnDefinitions>
-						<TextBlock TextWrapping="Wrap" Grid.Row="0" Grid.Column="0" Text="Snooze: " Style="{DynamicResource SubjectStyle}"/>
-						<Button Grid.Row="0" Grid.Column="1" Style="{DynamicResource GlassButton}" Click="Snooze0Click">0 min before</Button>
-						<Button Grid.Row="0" Grid.Column="2" Style="{DynamicResource GlassButton}" Click="Snooze3Click">3 min before</Button>
-						<Button Grid.Row="0" Grid.Column="3" Style="{DynamicResource GlassButton}" Click="Snooze5Click">5 min before</Button>
-						<Button Grid.Row="0" Grid.Column="4" Style="{DynamicResource GlassButton}" Click="Snooze10Click">10 min before</Button>
-						<Button Grid.Row="0" Grid.Column="5" Style="{DynamicResource GlassButton}" Click="Snooze15Click">15 min before</Button>
-						<Button Grid.Row="0" Grid.Column="6" Style="{DynamicResource GlassButton}" Click="DismissClick">Dismiss</Button>
-
+						<TextBlock Grid.Column="0" Text="Snooze: " Style="{DynamicResource SubjectStyle}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+						<ComboBox Grid.Column="1" IsEditable="True" IsTextSearchEnabled="False" SelectedIndex="-1"
+								  FontSize="28" MinHeight="56" VerticalAlignment="Center"
+								  ToolTip="Minutes before the meeting. Choose a value, or type one and press Enter."
+								  DropDownOpened="SnoozeComboBox_DropDownOpened"
+								  PreviewKeyDown="SnoozeComboBox_PreviewKeyDown">
+							<ComboBox.ItemContainerStyle>
+								<Style TargetType="ComboBoxItem">
+									<EventSetter Event="PreviewMouseLeftButtonDown" Handler="SnoozeOption_PreviewMouseLeftButtonDown"/>
+								</Style>
+							</ComboBox.ItemContainerStyle>
+						</ComboBox>
+						<TextBlock Grid.Column="2" Text="min before" VerticalAlignment="Center" Margin="8,0,12,0" FontSize="18"/>
+						<Button Grid.Column="3" Style="{DynamicResource GlassButton}" Click="DismissClick" Margin="4,0">Dismiss</Button>
+						<Button Grid.Column="4" Style="{DynamicResource GlassButton}" Click="DismissAndOpenClick" Margin="4,0">
+							<TextBlock Text="Dismiss and open" TextWrapping="Wrap" TextAlignment="Center"/>
+						</Button>
 					</Grid>
+					<TextBlock TextWrapping="Wrap" Text="{Binding Body}" Margin="0,0,0,16"/>
 				</StackPanel>
 			</DataTemplate>
 			<Style x:Key="SubjectStyle" TargetType="{x:Type TextBlock}">

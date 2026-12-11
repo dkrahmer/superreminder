@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using SuperReminder.Models;
 using SuperReminder.ViewModels;
@@ -59,74 +61,110 @@ namespace SuperReminder
 			Dispatcher.Invoke(DispatcherPriority.Normal, new Action(() => _viewModel.Reminders.Remove(reminder)));
 		}
 
-		private void Snooze0Click(object sender, RoutedEventArgs e)
-		{
-			var reminder = ((Button)sender).DataContext as ReminderInfo;
-			if (reminder == null)
-				throw new Exception("Bad data context");
+		private readonly HashSet<ReminderInfo> _handledReminders = new HashSet<ReminderInfo>();
 
-			// TODO: Snooze the reminder and remove it from all the windows
-			_reminderDispatcher.SnoozeReminder(reminder, 0);
+		private void SnoozeComboBox_DropDownOpened(object sender, EventArgs e)
+		{
+			RefreshSnoozeOptions((ComboBox)sender);
 		}
 
-		private void Snooze1Click(object sender, RoutedEventArgs e)
+		private void SnoozeOption_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
 		{
-			var reminder = ((Button)sender).DataContext as ReminderInfo;
-			if (reminder == null)
-				throw new Exception("Bad data context");
+			var item = sender as ComboBoxItem;
+			if (item == null || !(item.Content is int))
+				return;
 
-			// TODO: Snooze the reminder and remove it from all the windows
-			_reminderDispatcher.SnoozeReminder(reminder, 1);
+			var combo = ItemsControl.ItemsControlFromItemContainer(item) as ComboBox;
+			if (combo == null)
+				return;
+
+			e.Handled = true;
+			SnoozeFromElement(combo, (int)item.Content);
 		}
 
-		private void Snooze3Click(object sender, RoutedEventArgs e)
+		private void SnoozeComboBox_PreviewKeyDown(object sender, KeyEventArgs e)
 		{
-			var reminder = ((Button)sender).DataContext as ReminderInfo;
-			if (reminder == null)
-				throw new Exception("Bad data context");
+			if (e.Key != Key.Enter)
+				return;
 
-			// TODO: Snooze the reminder and remove it from all the windows
-			_reminderDispatcher.SnoozeReminder(reminder, 3);
+			var combo = (ComboBox)sender;
+			int minutes;
+			if (TryParseSnoozeMinutes(combo.Text, out minutes))
+			{
+				e.Handled = true;
+				SnoozeFromElement(combo, minutes);
+				return;
+			}
+
+			if (!combo.IsDropDownOpen)
+				return;
+
+			var highlighted = GetHighlightedItem(combo);
+			if (highlighted == null || !(highlighted.Content is int))
+				return;
+
+			e.Handled = true;
+			SnoozeFromElement(combo, (int)highlighted.Content);
 		}
 
-		private void Snooze5Click(object sender, RoutedEventArgs e)
+		private static ComboBoxItem GetHighlightedItem(ComboBox combo)
 		{
-			var reminder = ((Button)sender).DataContext as ReminderInfo;
-			if (reminder == null)
-				throw new Exception("Bad data context");
-
-			// TODO: Snooze the reminder and remove it from all the windows
-			_reminderDispatcher.SnoozeReminder(reminder, 5);
+			for (var i = 0; i < combo.Items.Count; i++)
+			{
+				var item = combo.ItemContainerGenerator.ContainerFromIndex(i) as ComboBoxItem;
+				if (item != null && item.IsHighlighted)
+					return item;
+			}
+			return null;
 		}
 
-		private void Snooze10Click(object sender, RoutedEventArgs e)
+		private static void RefreshSnoozeOptions(ComboBox combo)
 		{
-			var reminder = ((Button)sender).DataContext as ReminderInfo;
-			if (reminder == null)
-				throw new Exception("Bad data context");
+			var reminder = combo.DataContext as ReminderInfo;
+			var text = combo.Text;
+			var available = reminder == null
+				? new List<int>()
+				: reminder.GetAvailableSnoozeMinutes(DateTime.Now);
 
-			// TODO: Snooze the reminder and remove it from all the windows
-			_reminderDispatcher.SnoozeReminder(reminder, 10);
+			combo.Items.Clear();
+			foreach (var minutes in available)
+				combo.Items.Add(minutes);
+			combo.SelectedIndex = -1;
+			combo.Text = text;
 		}
 
-		private void Snooze15Click(object sender, RoutedEventArgs e)
+		private static bool TryParseSnoozeMinutes(string text, out int minutes)
 		{
-			var reminder = ((Button)sender).DataContext as ReminderInfo;
-			if (reminder == null)
-				throw new Exception("Bad data context");
+			if (!int.TryParse(text, out minutes))
+				return false;
+			return minutes >= 0;
+		}
 
-			// TODO: Snooze the reminder and remove it from all the windows
-			_reminderDispatcher.SnoozeReminder(reminder, 15);
+		private void SnoozeFromElement(FrameworkElement element, int minutes)
+		{
+			var reminder = GetReminder(element);
+			if (!_handledReminders.Add(reminder))
+				return;
+
+			_reminderDispatcher.SnoozeReminder(reminder, minutes);
 		}
 
 		private void DismissClick(object sender, RoutedEventArgs e)
 		{
-			var reminder = ((Button)sender).DataContext as ReminderInfo;
+			_reminderDispatcher.DismissReminder(GetReminder((FrameworkElement)sender));
+		}
+
+		private void DismissAndOpenClick(object sender, RoutedEventArgs e)
+		{
+			_reminderDispatcher.DismissAndOpenReminder(GetReminder((FrameworkElement)sender));
+		}
+
+		private static ReminderInfo GetReminder(FrameworkElement element)
+		{
+			var reminder = element.DataContext as ReminderInfo;
 			if (reminder == null)
 				throw new Exception("Bad data context");
-
-			// TODO: Dismiss the reminder and remove it from all the windows
-			_reminderDispatcher.DismissReminder(reminder);
+			return reminder;
 		}
 	}
 

@@ -77,6 +77,14 @@ namespace SuperReminder
 			CloseWindowsIfThereAreNoReminders();
 		}
 
+		public void DismissAndOpenReminder(ReminderInfo reminder)
+		{
+			reminder.OpenMeeting();
+			reminder.Dismiss();
+			_viewModel.Reminders.Remove(reminder);
+			CloseWindowsIfThereAreNoReminders();
+		}
+
 		private void CloseWindowsIfThereAreNoReminders()
 		{
 			if (_viewModel.Reminders.Count() == 0)
